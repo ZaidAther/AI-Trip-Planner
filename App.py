@@ -1,10 +1,16 @@
 # app.py
 
+import os
+
 import streamlit as st
 from travel_ai import configure_gemini, suggest_country, get_top_destinations, generate_itinerary
 
 # --- Configuration ---
-API_KEY = "YOUR_GEMINI_API_KEY"  # Replace with your own key or use st.secrets in production
+# The key is read from the environment or Streamlit secrets, never hard-coded.
+API_KEY = os.getenv("GEMINI_API_KEY") or st.secrets.get("GEMINI_API_KEY", None)
+if not API_KEY:
+    st.error("Set GEMINI_API_KEY as an environment variable or in .streamlit/secrets.toml.")
+    st.stop()
 model = configure_gemini(API_KEY)
 
 st.set_page_config(page_title="AI-Powered Travel Planner", layout="wide")
